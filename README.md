@@ -3,6 +3,8 @@
 A small 3D treasure hunt in the browser. Solve four riddles, piece together the
 captain's map, then dig where the X is.
 
+**[Play it now](https://treasure-hunt-dusky-ten.vercel.app)** (needs a computer with a keyboard and mouse)
+
 [![The open treasure chest. Click to watch the walkthrough.](docs/walkthrough.png)](docs/walkthrough.mp4)
 
 **[Watch the 90-second walkthrough](docs/walkthrough.mp4)** (with sound, shows every solution)
