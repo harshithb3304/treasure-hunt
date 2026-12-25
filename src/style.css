@@ -1,3 +1,126 @@
+:root {
+  --ink: #3d2612;
+  --paper: #f0ddb2;
+  --red: #b3311f;
+  --cream: #fff6df;
+  --serif: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+}
+
 * { box-sizing: border-box; margin: 0; }
-html, body { height: 100%; overflow: hidden; background: #0f2f3d; }
+html, body { height: 100%; overflow: hidden; background: #0f2f3d; font-family: var(--serif); color: var(--cream); }
 #scene { display: block; width: 100%; height: 100%; }
+
+.paper {
+  color: var(--ink);
+  background: radial-gradient(ellipse at center, transparent 55%, rgb(120 78 34 / 0.35)), var(--paper);
+  border-radius: 3px;
+  box-shadow: 0 6px 24px rgb(20 12 4 / 0.4);
+}
+
+button {
+  font: 600 1.15rem var(--serif);
+  color: var(--cream);
+  background: var(--red);
+  border: 0;
+  border-radius: 4px;
+  padding: 0.75rem 1.9rem;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+button:hover { background: #cc3d29; transform: translateY(-1px); }
+button:focus-visible { outline: 3px solid #ffd76a; outline-offset: 3px; }
+button:disabled { background: #5b4a3c; cursor: wait; transform: none; }
+
+#title {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.3rem;
+  padding: 2rem clamp(1.5rem, 7vw, 6rem);
+  background: linear-gradient(90deg, rgb(8 34 46 / 0.82), rgb(8 34 46 / 0.45) 45%, transparent 75%);
+  transition: opacity 0.7s;
+}
+#title h1 { font-size: clamp(2.6rem, 7vw, 5rem); line-height: 1; max-width: 9ch; }
+#title p { font-size: 1.15rem; line-height: 1.5; max-width: 36ch; text-wrap: balance; }
+#title button { align-self: flex-start; }
+#title dl { display: grid; grid-template-columns: repeat(4, max-content); gap: 0.6rem 1.8rem; }
+#title dt { font-weight: 700; }
+#title dd { opacity: 0.8; }
+.playing #title { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity 0.7s, visibility 0s 0.7s; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s 0.6s; }
+.playing #hud { opacity: 1; }
+.won #hud { opacity: 0; transition-delay: 0s; }
+
+#compass {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  width: 18rem;
+  height: 1.6rem;
+  transform: translateX(-50%);
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.7);
+}
+#compass span { position: absolute; left: 50%; font-size: 0.85rem; line-height: 1.6rem; }
+#compass .main { font-size: 1.2rem; font-weight: 700; }
+#compass::after { content: ''; position: absolute; left: 50%; top: 1.7rem; margin-left: -5px; border: 5px solid transparent; border-bottom-color: var(--cream); border-top: 0; }
+
+#clue { position: absolute; left: 1.2rem; bottom: 1.2rem; width: min(23rem, 44vw); padding: 1rem 1.3rem 1.1rem; }
+#clue h2 { font-size: 1.15rem; color: var(--red); margin-bottom: 0.3rem; }
+#clue p { font-size: 1rem; line-height: 1.45; }
+#clue.fresh { animation: unroll 0.6s ease-out; }
+@keyframes unroll { from { transform: translateY(30px); opacity: 0; } }
+
+#counters { position: absolute; top: 1rem; right: 1.2rem; display: flex; gap: 1.4rem; text-shadow: 0 1px 4px rgb(0 0 0 / 0.7); }
+#counters div { text-align: right; }
+#counters dt { font-size: 0.85rem; }
+#counters dd { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+#toast, #prompt {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgb(8 34 46 / 0.78);
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity 0.25s;
+  white-space: nowrap;
+}
+#toast { top: 4.6rem; padding: 0.6rem 1.3rem; font-size: 1.1rem; }
+#prompt { bottom: 26%; padding: 0.6rem 1.2rem; font-size: 1.1rem; font-weight: 700; overflow: hidden; }
+#prompt-bar { position: absolute; left: 0; bottom: 0; width: 100%; height: 4px; background: #ffd76a; transform: scaleX(0); transform-origin: left; }
+#toast.visible, #prompt.visible { opacity: 1; }
+
+#map-panel { position: absolute; top: 50%; left: 50%; padding: 1.1rem; transform: translate(-50%, -46%) rotate(-1.5deg); opacity: 0; visibility: hidden; transition: opacity 0.2s, transform 0.2s, visibility 0.2s; }
+#map-panel.visible { opacity: 1; visibility: visible; transform: translate(-50%, -50%) rotate(-1.5deg); }
+#map { display: block; width: min(70vmin, 640px); height: min(70vmin, 640px); }
+
+#win {
+  position: fixed;
+  left: 50%;
+  bottom: 8%;
+  width: min(26rem, 90vw);
+  padding: 1.6rem 2rem 1.8rem;
+  text-align: center;
+  transform: translate(-50%, 30px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s, transform 0.6s, visibility 0.6s;
+}
+.won #win { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+#win h2 { font-size: 1.8rem; color: var(--red); margin-bottom: 0.6rem; }
+#win p { font-size: 1.1rem; line-height: 1.6; }
+#win-best { font-style: italic; }
+#win button { margin-top: 0.9rem; }
+
+@media (max-width: 640px) {
+  #title dl { grid-template-columns: repeat(2, max-content); }
+  #clue { width: calc(100vw - 2.4rem); }
+  #compass { top: 4.2rem; }
+  #toast { top: 7rem; white-space: normal; width: 80vw; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #clue.fresh { animation: none; }
+}

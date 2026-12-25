@@ -9,6 +9,48 @@
   </head>
   <body>
     <canvas id="scene"></canvas>
+
+    <main id="title">
+      <h1>The Captain's Last Map</h1>
+      <p>Four torn scraps. One buried chest. Follow the riddles and dig where the X is.</p>
+      <button id="start" disabled>Raising the island...</button>
+      <dl>
+        <div><dt>W A S D</dt><dd>Move</dd></div>
+        <div><dt>Mouse</dt><dd>Look</dd></div>
+        <div><dt>Shift</dt><dd>Run</dd></div>
+        <div><dt>Space</dt><dd>Jump</dd></div>
+        <div><dt>E</dt><dd>Take, dig</dd></div>
+        <div><dt>M</dt><dd>Map</dd></div>
+        <div><dt>H</dt><dd>Hint</dd></div>
+        <div><dt>N</dt><dd>Mute</dd></div>
+      </dl>
+      <p id="best"></p>
+    </main>
+
+    <div id="hud">
+      <div id="compass" aria-hidden="true"></div>
+      <section id="clue" class="paper">
+        <h2 id="clue-title"></h2>
+        <p id="clue-text"></p>
+      </section>
+      <dl id="counters">
+        <div><dt>Map</dt><dd id="pieces">0/4</dd></div>
+        <div><dt>Coins</dt><dd id="coins">0/24</dd></div>
+        <div><dt>Time</dt><dd id="time">0:00</dd></div>
+      </dl>
+      <div id="toast" role="status"></div>
+      <div id="prompt"><span id="prompt-text"></span><i id="prompt-bar"></i></div>
+      <div id="map-panel" class="paper"><canvas id="map"></canvas></div>
+    </div>
+
+    <section id="win" class="paper">
+      <h2>The treasure is yours</h2>
+      <p>Time <strong id="win-time"></strong></p>
+      <p>Loose coins <strong id="win-coins"></strong></p>
+      <p id="win-best"></p>
+      <button id="again">Play again</button>
+    </section>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

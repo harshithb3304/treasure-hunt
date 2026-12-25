@@ -17,7 +17,11 @@ const fragmentShader = /* glsl */ `
   uniform float uTime;
   varying vec3 vDirection;
 
-  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float hash(vec2 p) {
+    vec3 q = fract(p.xyx * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+  }
   float noise(vec2 p) {
     vec2 i = floor(p), f = fract(p);
     f = f * f * (3.0 - 2.0 * f);
@@ -79,7 +83,7 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
   skyScene.add(mesh);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(skyScene, 0, 1, 1000).texture;
-  scene.environmentIntensity = 0.55;
+  scene.environmentIntensity = 0.42;
   pmrem.dispose();
   scene.add(mesh);
   scene.fog = new THREE.Fog(HORIZON_COLOR, 90, 420);
@@ -87,14 +91,14 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
   const sun = new THREE.DirectionalLight('#ffe2b0', 3.4);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.camera.left = sun.shadow.camera.bottom = -45;
-  sun.shadow.camera.right = sun.shadow.camera.top = 45;
-  sun.shadow.camera.near = 1;
-  sun.shadow.camera.far = 220;
-  sun.shadow.bias = -0.0004;
-  sun.shadow.normalBias = 0.06;
+  sun.shadow.camera.left = sun.shadow.camera.bottom = -38;
+  sun.shadow.camera.right = sun.shadow.camera.top = 38;
+  sun.shadow.camera.near = 40;
+  sun.shadow.camera.far = 180;
+  sun.shadow.bias = -0.001;
+  sun.shadow.normalBias = 0.12;
   scene.add(sun, sun.target);
-  scene.add(new THREE.HemisphereLight('#cfe8ff', '#8a7a4a', 0.55));
+  scene.add(new THREE.HemisphereLight('#ffeedd', '#9a7f52', 0.75));
 
   return {
     mesh,
