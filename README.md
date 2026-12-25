@@ -39,3 +39,5 @@ npm run build    # type-check and build to dist/
 - `src/world/layout.ts` holds every position, so moving a landmark is a one-line change
 
 Run `npm run format` to tidy the code with Prettier.
+
+Every push to `main` deploys to the live site through Vercel.
