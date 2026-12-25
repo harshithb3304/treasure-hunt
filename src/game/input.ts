@@ -32,6 +32,13 @@ export class Input {
     Promise.resolve(canvas.requestPointerLock()).catch(() => undefined);
   }
 
+  /** Ignores the keyboard and mouse, letting go of anything still held. */
+  disable(): void {
+    this.enabled = false;
+    this.held.clear();
+    this.pressed.clear();
+  }
+
   isHeld(...codes: string[]): boolean {
     return codes.some((code) => this.held.has(code));
   }

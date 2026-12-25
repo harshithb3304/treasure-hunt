@@ -21,8 +21,9 @@ import { createTerrain, heightAt } from './world/terrain';
 const BEST_TIME_KEY = 'treasure-hunt-best';
 const FLY_IN_SECONDS = 2;
 
+const ui = new UI();
 const canvas = document.querySelector<HTMLCanvasElement>('#scene')!;
-const renderer = new THREE.WebGLRenderer({ canvas, powerPreference: 'high-performance' });
+const renderer = createRenderer();
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.shadowMap.enabled = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -35,7 +36,6 @@ composer.addPass(new RenderPass(scene, camera));
 composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.3, 0.5, 1));
 composer.addPass(new OutputPass());
 
-const ui = new UI();
 const input = new Input(canvas);
 const sound = new Sound();
 const map = new IslandMap(ui.mapCanvas);
@@ -78,15 +78,36 @@ ui.againButton.addEventListener('click', () => location.reload());
 hunt.onWin = () => {
   const best = readBest();
   const isBest = best === null || hunt.elapsed < best;
-  if (isBest) localStorage.setItem(BEST_TIME_KEY, String(hunt.elapsed));
-  input.enabled = false;
+  if (isBest) saveBest(hunt.elapsed);
   document.exitPointerLock();
   ui.showWin(hunt.elapsed, hunt.coins, hunt.totalCoins, isBest);
 };
 
+function createRenderer(): THREE.WebGLRenderer {
+  try {
+    return new THREE.WebGLRenderer({ canvas, powerPreference: 'high-performance' });
+  } catch (error) {
+    ui.showFailure();
+    throw error;
+  }
+}
+
+// Browsers can block storage entirely. The game still works, it just forgets the best time.
 function readBest(): number | null {
-  const saved = Number(localStorage.getItem(BEST_TIME_KEY));
-  return saved > 0 ? saved : null;
+  try {
+    const saved = Number(localStorage.getItem(BEST_TIME_KEY));
+    return saved > 0 ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveBest(seconds: number): void {
+  try {
+    localStorage.setItem(BEST_TIME_KEY, String(seconds));
+  } catch {
+    // Nothing to do: storage is unavailable.
+  }
 }
 
 function resize(): void {

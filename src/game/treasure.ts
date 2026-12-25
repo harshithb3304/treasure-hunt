@@ -55,7 +55,9 @@ export class Treasure {
     this.buildChest();
     this.chest.position.copy(this.position);
     this.chest.visible = false;
-    scene.add(this.cross, this.mound, this.chest);
+    // Always in the scene but dark: adding a light mid-game would rebuild every material and stutter.
+    this.light.position.copy(this.position).y += 1.5;
+    scene.add(this.cross, this.mound, this.chest, this.light);
   }
 
   private buildChest(): void {
@@ -91,8 +93,7 @@ export class Treasure {
     });
     this.lid.add(lidWood, new THREE.Mesh(merge(bands), GOLD));
     this.lid.position.set(0, 0.7, -0.44);
-    this.light.position.set(0, 1.4, 0.3);
-    this.chest.add(this.lid, this.light);
+    this.chest.add(this.lid);
     shadowed(this.chest);
     // The lid is a thin shell, which would otherwise shade itself in stripes.
     lidWood.receiveShadow = false;

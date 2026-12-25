@@ -350,6 +350,13 @@ export class Shrine {
     this.block = physics.addProp(block, RAPIER.ColliderDesc.cuboid(0.6, 0.6, 0.6), 0.6, { density: 0.9, friction: 0.6, upright: true });
   }
 
+  /** Height of the altar's top while it is rising beneath this point, otherwise null. */
+  risingUnder(point: THREE.Vector3): number | null {
+    if (!this.solved || this.rise >= 1) return null;
+    const { x, y, z } = this.altar.position;
+    return Math.max(Math.abs(point.x - x), Math.abs(point.z - z)) < 0.95 ? y + 1.17 : null;
+  }
+
   update(dt: number, time: number): void {
     const at = this.block.body.translation();
     if (!this.solved) {
@@ -371,6 +378,11 @@ export class Shrine {
       const y = STONES.height - 1.4 + 1.4 * this.rise;
       this.altar.position.y = y;
       this.altarBody.setNextKinematicTranslation({ x: this.altar.position.x, y, z: this.altar.position.z });
+      // Moving platforms grip the player's feet, so stop being one once in place.
+      if (this.rise === 1) {
+        this.altarBody.setBodyType(RAPIER.RigidBodyType.Fixed, true);
+        this.altarBody.setTranslation({ x: this.altar.position.x, y, z: this.altar.position.z }, true);
+      }
       this.plateMesh.position.y = STONES.height + 0.03 - 0.06 * this.rise;
     }
     this.runes.emissiveIntensity = this.solved ? 1.9 + Math.sin(time * 2.5) * 0.4 : 0.3 + Math.sin(time * 1.5) * 0.15;

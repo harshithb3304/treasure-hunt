@@ -155,6 +155,8 @@ export class Hunt {
     this.collectCoins();
     this.updateBeam(dt, input);
     this.treasure.update(dt);
+    const altarTop = this.landmarks.shrine.risingUnder(this.player.position);
+    if (altarTop !== null) this.player.liftTo(altarTop + 0.08);
     if (this.finished) this.finish(dt);
     else if (this.pieces < PIECES) this.updateSearch(input);
     else this.updateDig(dt, input);
@@ -218,10 +220,11 @@ export class Hunt {
 
   private updateDig(dt: number, input: Input): void {
     const { player, treasure } = this;
-    const near = this.isNear(treasure.position) && !player.swimming;
-    player.digging = near && input.isHeld('KeyE');
-    if (player.digging) {
-      player.face(treasure.position);
+    // Measured flat, so digging from the uphill side works too.
+    const { x, y, z } = treasure.position;
+    const near = Math.hypot(player.position.x - x, player.position.z - z) < REACH && Math.abs(player.position.y - y) < REACH;
+    player.digSite = near && input.isHeld('KeyE') ? treasure.position : null;
+    if (player.digSite) {
       this.digTime += dt;
       this.digSoundTime -= dt;
       if (this.digSoundTime <= 0) {
@@ -232,8 +235,10 @@ export class Hunt {
     }
     this.ui.setPrompt(near ? 'Hold E  Dig' : null, treasure.digProgress);
     if (this.digTime < DIG_SECONDS) return;
-    player.digging = false;
+    player.digSite = null;
     this.finished = true;
+    input.disable();
+    this.ui.closeMap();
     this.ui.setPrompt(null);
     this.sound.fanfare();
     treasure.open(player.position);

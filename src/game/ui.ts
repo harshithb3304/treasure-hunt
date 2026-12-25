@@ -36,6 +36,11 @@ export class UI {
     if (best !== null) get('best').textContent = `Your best time: ${formatTime(best)}`;
   }
 
+  showFailure(): void {
+    this.startButton.textContent = 'This browser cannot run the game';
+    get('best').textContent = 'It needs WebGL 2. Try an up-to-date Chrome, Edge, Firefox or Safari.';
+  }
+
   showGame(): void {
     document.body.classList.add('playing');
   }
@@ -88,6 +93,10 @@ export class UI {
     get('map-panel').classList.toggle('visible');
   }
 
+  closeMap(): void {
+    get('map-panel').classList.remove('visible');
+  }
+
   get mapOpen(): boolean {
     return get('map-panel').classList.contains('visible');
   }
@@ -96,7 +105,6 @@ export class UI {
     get('win-time').textContent = formatTime(time);
     get('win-coins').textContent = `${coins} of ${totalCoins}`;
     get('win-best').textContent = isBest ? 'A new best time!' : '';
-    get('map-panel').classList.remove('visible');
     document.body.classList.add('won');
   }
 }

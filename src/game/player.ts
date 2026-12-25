@@ -19,6 +19,7 @@ const GRAVITY = 21;
 const COYOTE_TIME = 0.12;
 const SWIM_DEPTH = -1.15;
 const SEA_LIMIT = 112;
+const DIG_DISTANCE = 1.45;
 const PUSH_SPEED = 2.4;
 const PUSH_IMPULSE = 90;
 
@@ -29,7 +30,8 @@ export class Player {
   yaw = 0;
   pitch = 0.22;
   swimming = false;
-  digging = false;
+  /** The spot being dug, or null when not digging. */
+  digSite: THREE.Vector3 | null = null;
   onStep: () => void = () => undefined;
   onSplash: () => void = () => undefined;
 
@@ -61,6 +63,11 @@ export class Player {
     this.controller.enableSnapToGround(0.4);
     this.controller.setMaxSlopeClimbAngle(THREE.MathUtils.degToRad(50));
     this.controller.setMinSlopeSlideAngle(THREE.MathUtils.degToRad(58));
+  }
+
+  /** Raises the player if their feet are below a height, such as on a rising platform. */
+  liftTo(height: number): void {
+    if (this.current.y < height) this.current.y = height;
   }
 
   look(x: number, y: number): void {
@@ -103,10 +110,17 @@ export class Player {
     let speed = input.isHeld('ShiftLeft', 'ShiftRight') ? RUN_SPEED : WALK_SPEED;
     if (this.swimming) speed = SWIM_SPEED;
     else if (this.current.y < -0.3) speed *= 0.6;
-    if (this.digging) speed = 0;
+    if (this.digSite) speed = 0;
 
     const wanted = new THREE.Vector3(right, 0, -forward);
     if (wanted.lengthSq() > 0) wanted.normalize().multiplyScalar(speed).applyAxisAngle(THREE.Object3D.DEFAULT_UP, this.yaw);
+
+    // Step back from the hole so the chest has room to come up.
+    if (this.digSite) {
+      const away = new THREE.Vector3().subVectors(this.current, this.digSite).setY(0);
+      if (away.lengthSq() < 0.01) away.set(Math.sin(this.yaw), 0, Math.cos(this.yaw));
+      if (away.length() < DIG_DISTANCE) wanted.copy(away.normalize().multiplyScalar(1.8));
+    }
 
     // The current carries anyone who swims too far back towards the island.
     const distance = Math.hypot(this.current.x, this.current.z);
@@ -121,7 +135,7 @@ export class Player {
     this.velocity.z += (wanted.z - this.velocity.z) * grip;
 
     this.jumpQueued -= STEP;
-    if (this.jumpQueued > 0 && !this.digging && (this.airTime < COYOTE_TIME || this.swimming)) {
+    if (this.jumpQueued > 0 && !this.digSite && (this.airTime < COYOTE_TIME || this.swimming)) {
       this.velocity.y = this.swimming ? 5 : JUMP_SPEED;
       this.jumpQueued = 0;
       this.airTime = COYOTE_TIME;
@@ -156,7 +170,8 @@ export class Player {
   render(dt: number, time: number, blend: number): void {
     this.position.lerpVectors(this.previous, this.current, blend);
     const speed = Math.hypot(this.velocity.x, this.velocity.z);
-    if (speed > 0.4) this.facing = Math.atan2(this.velocity.x, this.velocity.z);
+    if (this.digSite) this.face(this.digSite);
+    else if (speed > 0.4) this.facing = Math.atan2(this.velocity.x, this.velocity.z);
     const { group } = this.explorer;
     const turn = Math.atan2(Math.sin(this.facing - group.rotation.y), Math.cos(this.facing - group.rotation.y));
     group.rotation.y += turn * (1 - Math.exp(-12 * dt));
@@ -165,13 +180,13 @@ export class Player {
       speed,
       airborne: this.airTime > 0.15,
       swimming: this.swimming,
-      digging: this.digging,
+      digging: this.digSite !== null,
     });
     if (stepped) this.onStep();
   }
 
   /** Turns the character to look at a point. */
-  face(point: THREE.Vector3): void {
+  private face(point: THREE.Vector3): void {
     this.facing = Math.atan2(point.x - this.current.x, point.z - this.current.z);
   }
 
