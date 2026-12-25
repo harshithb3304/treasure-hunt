@@ -44,7 +44,7 @@ function createPalmTrunk(): THREE.BufferGeometry {
     parts.push(
       part(cylinder(width * 1.14, width * 0.92, PALM_HEIGHT / segments + 0.04, 8), i % 2 ? '#93704a' : '#a58159', {
         at: [lean(t + 0.5 / segments), (t + 0.5 / segments) * PALM_HEIGHT, 0],
-        turn: [0, i * 0.4, -Math.atan((2 * 1.5 * t) / PALM_HEIGHT)],
+        turn: [0, 0, -Math.atan((2 * 1.5 * t) / PALM_HEIGHT)],
       }),
     );
   }

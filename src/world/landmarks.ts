@@ -82,7 +82,8 @@ function buildCamp(scene: THREE.Scene, physics: Physics): { spot: THREE.Vector3;
   cloth.setAttribute('position', new THREE.Float32BufferAttribute([...roof, ...back, ...flaps], 3));
   const tentTurn: [number, number, number] = [0, 0.5, 0];
   const tentAt: [number, number, number] = [-3.3, 0, -2.6];
-  addSolid(camp, physics, [part(cloth, '#e9d9b4', { at: tentAt, turn: tentTurn })], solid({ side: THREE.DoubleSide }));
+  const tent = addSolid(camp, physics, [part(cloth, '#e9d9b4', { at: tentAt, turn: tentTurn })], solid({ side: THREE.DoubleSide }));
+  tent.receiveShadow = false;
   const place = (x: number, y: number, z: number): [number, number, number] => {
     const p = new THREE.Vector3(x, y, z).applyEuler(new THREE.Euler(...tentTurn));
     return [p.x + tentAt[0], p.y, p.z + tentAt[2]];
@@ -443,9 +444,15 @@ function buildLighthouse(scene: THREE.Scene, physics: Physics): { spot: THREE.Ve
     const cone = new THREE.CylinderGeometry(0.35, 3, 34, 20, 1, true);
     cone.translate(0, -17, 0);
     cone.rotateZ((side * Math.PI) / 2);
-    beams.add(new THREE.Mesh(cone, new THREE.MeshBasicMaterial({
-      color: '#fff3c4', transparent: true, opacity: 0.09, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
-    })));
+    // Fades to nothing at the far end, so the beam has no visible edge.
+    const p = cone.attributes.position;
+    const fade = Float32Array.from({ length: p.count * 3 }, (_, i) => (1 - Math.abs(p.getX(Math.floor(i / 3))) / 34) * 0.16);
+    cone.setAttribute('color', new THREE.BufferAttribute(fade, 3));
+    const beam = new THREE.Mesh(cone, new THREE.MeshBasicMaterial({
+      color: '#fff3c4', vertexColors: true, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+    }));
+    beam.renderOrder = 2; // Drawn after the sea.
+    beams.add(beam);
   }
   tower.add(beams);
   return { spot: spot.add(tower.position), update: (time) => void (beams.rotation.y = time * 0.5) };

@@ -32,5 +32,5 @@ export const TREASURE_SITES = [
 export function isClear(x: number, z: number, margin: number): boolean {
   if (Math.hypot(x - SPAWN.x, z - SPAWN.z) < 4 + margin) return false;
   if (PADS.some((p) => Math.hypot(x - p.x, z - p.z) < p.radius + margin)) return false;
-  return TREASURE_SITES.every((s) => Math.hypot(x - s.x, z - s.z) > 3 + margin);
+  return TREASURE_SITES.every((s) => Math.hypot(x - s.x, z - s.z) > Math.max(1.8, 3 + margin));
 }

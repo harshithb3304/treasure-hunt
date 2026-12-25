@@ -79,6 +79,7 @@ hunt.onWin = () => {
   const best = readBest();
   const isBest = best === null || hunt.elapsed < best;
   if (isBest) localStorage.setItem(BEST_TIME_KEY, String(hunt.elapsed));
+  input.enabled = false;
   document.exitPointerLock();
   ui.showWin(hunt.elapsed, hunt.coins, hunt.totalCoins, isBest);
 };
@@ -111,6 +112,10 @@ function moveCamera(dt: number, time: number): void {
     camera.lookAt(0, 7, 0);
     return;
   }
+  if (hunt.finished) {
+    admireTreasure(dt);
+    return;
+  }
   player.placeCamera(camera, dt);
   if (flyIn < 1) {
     flyIn = Math.min(1, flyIn + dt / FLY_IN_SECONDS);
@@ -118,6 +123,18 @@ function moveCamera(dt: number, time: number): void {
     camera.position.lerp(flyFrom, t);
     camera.quaternion.slerp(flyAngle, t);
   }
+}
+
+/** Glides round to a low view of the open chest with the explorer beside it. */
+function admireTreasure(dt: number): void {
+  const { position } = hunt.treasure;
+  const angle = Math.atan2(player.position.x - position.x, player.position.z - position.z) + 0.85;
+  const view = new THREE.Vector3(position.x + Math.sin(angle) * 4.6, 0, position.z + Math.cos(angle) * 4.6);
+  view.y = Math.max(position.y, heightAt(view.x, view.z)) + 2.3;
+  const ease = 1 - Math.exp(-2.5 * dt);
+  camera.position.lerp(view, ease);
+  const aim = new THREE.Matrix4().lookAt(camera.position, position.clone().setY(position.y + 0.1), camera.up);
+  camera.quaternion.slerp(new THREE.Quaternion().setFromRotationMatrix(aim), ease * 1.6);
 }
 
 let last = performance.now();

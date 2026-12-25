@@ -15,7 +15,7 @@ import type { UI } from './ui';
 const CLUES = [
   ['The first scrap', 'Where embers glow and canvas sways, I rested on my landing days. Search the stump beside the flame, and there begin the captain\'s game.'],
   ['The second scrap', 'West, where the sun goes down to drown, my proud old ship lies broken down. Shoulder the cargo from her side and see what in her ribs I hide.'],
-  ['The third scrap', 'On the island\'s crown the Elders stand, a ring of stone above the sand. Their altar sleeps until you lay the heavy block where the round plate lay.'],
+  ['The third scrap', 'On the island\'s crown the Elders stand, a ring of stone above the sand. Their altar sleeps beneath your feet till heavy block and round plate meet.'],
   ['The last scrap', 'North and east, in red and white, the Watcher once kept ships from night. Climb the stair that winds outside; where it ends, my scrap will bide.'],
   ['X marks the spot', 'Four scraps make a map made whole. Open it (M), find the red X, then hold E and dig for gold!'],
 ] as const;
@@ -51,12 +51,11 @@ function createBeam(): THREE.Mesh<THREE.CylinderGeometry, THREE.ShaderMaterial> 
   const beam = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
     uniforms: { uOpacity: { value: 0 } },
     vertexShader: 'varying float vUp; void main() { vUp = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform float uOpacity; varying float vUp; void main() { gl_FragColor = vec4(1.0, 0.72, 0.2, (1.0 - vUp) * uOpacity); }',
+    fragmentShader: 'uniform float uOpacity; varying float vUp; void main() { gl_FragColor = vec4(1.0, 0.58, 0.08, (1.0 - vUp) * uOpacity); }',
     transparent: true,
     depthWrite: false,
-    side: THREE.DoubleSide,
-    blending: THREE.AdditiveBlending,
   }));
+  beam.renderOrder = 2; // Drawn after the sea.
   beam.visible = false;
   return beam;
 }

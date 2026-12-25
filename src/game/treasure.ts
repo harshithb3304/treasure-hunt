@@ -4,7 +4,9 @@ import { box, cylinder, merge, part, rock, shadowed, solid } from '../world/buil
 import { heightAt } from '../world/terrain';
 import type { Physics } from './physics';
 
-export const GOLD = new THREE.MeshStandardMaterial({ color: '#ffc53d', metalness: 1, roughness: 0.28 });
+export const GOLD = new THREE.MeshStandardMaterial({
+  color: '#ffb52e', metalness: 0.85, roughness: 0.3, emissive: '#a85a00', emissiveIntensity: 0.45,
+});
 const COIN_BURST = 70;
 const GEMS = ['#e8364f', '#2fbf71', '#3f7cf0', '#b14be0'];
 
@@ -92,6 +94,8 @@ export class Treasure {
     this.light.position.set(0, 1.4, 0.3);
     this.chest.add(this.lid, this.light);
     shadowed(this.chest);
+    // The lid is a thin shell, which would otherwise shade itself in stripes.
+    lidWood.receiveShadow = false;
   }
 
   reveal(): void {
@@ -125,7 +129,7 @@ export class Treasure {
     this.chest.position.y = this.position.y - 0.15 + settle * 0.23;
     const t = THREE.MathUtils.clamp((this.openTime - 0.7) / 0.8, 0, 1);
     this.lid.rotation.x = -1.9 * (1 - (1 - t) ** 3);
-    this.light.intensity = t * 30;
+    this.light.intensity = t * 16;
     while (t > 0.35 && this.burst < COIN_BURST && this.burst < (this.openTime - 0.9) * 55) this.throwLoot();
   }
 
