@@ -1,10 +1,12 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import * as THREE from 'three';
 import type { Obstacle } from '../world/plants';
-import type { Terrain } from '../world/terrain';
+import { heightAt, type Terrain } from '../world/terrain';
 
 export const STEP = 1 / 60;
 const GRAVITY = 18;
+/** How far below ground something may be before it counts as having slipped through. */
+const SINK_LIMIT = 0.2;
 
 /** A mesh driven by the physics simulation. */
 export interface Prop {
@@ -117,6 +119,17 @@ export class Physics {
       body.setLinearDamping(submerged * 2.5);
     }
     this.world.step();
+    this.rescueSunkProps();
+  }
+
+  /** Small, fast things such as coins can be squeezed through the ground. Put them back on top. */
+  private rescueSunkProps(): void {
+    for (const prop of this.props) {
+      if (prop.body.isSleeping()) continue;
+      const { x, y, z } = prop.body.translation();
+      const ground = heightAt(x, z);
+      if (y < ground - SINK_LIMIT) this.moveProp(prop, new THREE.Vector3(x, ground + prop.size, z));
+    }
   }
 
   /** Moves meshes to match their bodies, blending between steps for smooth motion. */

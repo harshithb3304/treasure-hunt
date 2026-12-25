@@ -97,7 +97,11 @@ export class Player {
       // Bumping a ceiling should not leave the player hanging in the air.
       if (this.velocity.y > 0 && this.controller.computedMovement().y < wanted.y * 0.2) this.velocity.y = 0;
     }
-    this.body.setNextKinematicTranslation({ x: this.current.x, y: this.current.y + CENTRE, z: this.current.z });
+    this.body.setNextKinematicTranslation({
+      x: this.current.x,
+      y: this.current.y + CENTRE,
+      z: this.current.z,
+    });
   }
 
   private updateVelocity(input: Input): void {
@@ -113,7 +117,8 @@ export class Player {
     if (this.digSite) speed = 0;
 
     const wanted = new THREE.Vector3(right, 0, -forward);
-    if (wanted.lengthSq() > 0) wanted.normalize().multiplyScalar(speed).applyAxisAngle(THREE.Object3D.DEFAULT_UP, this.yaw);
+    if (wanted.lengthSq() > 0)
+      wanted.normalize().multiplyScalar(speed).applyAxisAngle(THREE.Object3D.DEFAULT_UP, this.yaw);
 
     // Step back from the hole so the chest has room to come up.
     if (this.digSite) {
@@ -162,7 +167,8 @@ export class Player {
       }
       const moving = body.linvel();
       const missing = Math.min(speed, PUSH_SPEED) - (moving.x * push.x + moving.z * push.z);
-      if (missing > 0) body.applyImpulse(push.multiplyScalar(Math.min(missing * body.mass(), PUSH_IMPULSE)), true);
+      if (missing > 0)
+        body.applyImpulse(push.multiplyScalar(Math.min(missing * body.mass(), PUSH_IMPULSE)), true);
     }
   }
 
@@ -173,7 +179,10 @@ export class Player {
     if (this.digSite) this.face(this.digSite);
     else if (speed > 0.4) this.facing = Math.atan2(this.velocity.x, this.velocity.z);
     const { group } = this.explorer;
-    const turn = Math.atan2(Math.sin(this.facing - group.rotation.y), Math.cos(this.facing - group.rotation.y));
+    const turn = Math.atan2(
+      Math.sin(this.facing - group.rotation.y),
+      Math.cos(this.facing - group.rotation.y),
+    );
     group.rotation.y += turn * (1 - Math.exp(-12 * dt));
     group.position.copy(this.position);
     const stepped = this.explorer.animate(dt, time, {
@@ -200,13 +209,22 @@ export class Player {
     );
     // Pull the camera in when something solid is in the way.
     const hit = this.physics.world.castShape(
-      focus, { x: 0, y: 0, z: 0, w: 1 }, back, new RAPIER.Ball(0.22), 0, 5.5, true,
-      RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC, undefined, this.collider,
+      focus,
+      { x: 0, y: 0, z: 0, w: 1 },
+      back,
+      new RAPIER.Ball(0.22),
+      0,
+      5.5,
+      true,
+      RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC,
+      undefined,
+      this.collider,
     );
     const room = Math.max(0.8, hit ? hit.time_of_impact : 5.5);
-    this.cameraDistance = room < this.cameraDistance
-      ? room
-      : this.cameraDistance + (room - this.cameraDistance) * (1 - Math.exp(-5 * dt));
+    this.cameraDistance =
+      room < this.cameraDistance
+        ? room
+        : this.cameraDistance + (room - this.cameraDistance) * (1 - Math.exp(-5 * dt));
     camera.position.copy(focus).addScaledVector(back, this.cameraDistance);
     camera.position.y = Math.max(camera.position.y, 0.35);
     camera.lookAt(focus);

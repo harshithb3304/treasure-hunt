@@ -89,7 +89,11 @@ export class Explorer {
   }
 
   /** Returns true on the frames a foot lands, so the caller can play a sound. */
-  animate(dt: number, time: number, pose: { speed: number; airborne: boolean; swimming: boolean; digging: boolean }): boolean {
+  animate(
+    dt: number,
+    time: number,
+    pose: { speed: number; airborne: boolean; swimming: boolean; digging: boolean },
+  ): boolean {
     const { speed, airborne, swimming, digging } = pose;
     const before = Math.floor(this.stride / Math.PI);
     this.stride += dt * (swimming ? 6 : speed * 2.1);
@@ -115,13 +119,15 @@ export class Explorer {
       tilt = 0.38 + scoop * 0.16;
     }
     const ease = 1 - Math.exp(-14 * dt);
-    const turn = (part: THREE.Object3D, angle: number) => (part.rotation.x += (angle - part.rotation.x) * ease);
+    const turn = (part: THREE.Object3D, angle: number) =>
+      (part.rotation.x += (angle - part.rotation.x) * ease);
     turn(this.leftLeg, legs[0]);
     turn(this.rightLeg, legs[1]);
     turn(this.leftArm, arms[0]);
     turn(this.rightArm, arms[1]);
     turn(this.body, tilt);
-    this.body.position.y = Math.abs(Math.cos(this.stride)) * Math.min(1, speed / 6) * 0.05 + Math.sin(time * 2) * 0.006;
+    this.body.position.y =
+      Math.abs(Math.cos(this.stride)) * Math.min(1, speed / 6) * 0.05 + Math.sin(time * 2) * 0.006;
     this.heldShovel.visible = digging;
     this.packedShovel.visible = !digging;
     return stepped;

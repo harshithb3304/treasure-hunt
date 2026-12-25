@@ -30,6 +30,10 @@ npm run build    # type-check and build to dist/
 
 ## Layout
 
-- `src/main.ts` starts the game and runs the loop
-- `src/world/` holds terrain, sea, sky, plants and landmarks
-- `src/game/` holds the player, physics, hunt logic, UI and sound
+- `src/main.ts` sets up the scene and runs the loop
+- `src/game/` is the game itself: player, physics, input, hunt logic, map, UI and sound
+- `src/world/` is the island: terrain, sea, sky and plants
+- `src/world/landmarks/` has one file per location: camp, wreck, stone circle and lighthouse
+- `src/world/layout.ts` holds every position, so moving a landmark is a one-line change
+
+Run `npm run format` to tidy the code with Prettier.

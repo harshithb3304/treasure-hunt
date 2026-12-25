@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { NOISE_GLSL } from './shader-noise';
 import { HORIZON_COLOR, SUN_DIRECTION } from './sky';
 import { heightAt, WORLD_SIZE } from './terrain';
 
@@ -39,17 +40,7 @@ const fragmentShader = /* glsl */ `
   uniform vec3 uHorizon;
   varying vec3 vWorld;
 
-  float hash(vec2 p) {
-    vec3 q = fract(p.xyx * 0.1031);
-    q += dot(q, q.yzx + 33.33);
-    return fract((q.x + q.y) * q.z);
-  }
-  float noise(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
-               mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-  }
+  ${NOISE_GLSL}
   float ripple(vec2 p) {
     return noise(p * 0.45 + uTime * vec2(0.35, 0.2)) * 0.6
          + noise(p * 1.1 - uTime * vec2(0.3, 0.45)) * 0.3
@@ -117,7 +108,13 @@ export function createSea(): Sea {
   geometry.rotateX(-Math.PI / 2);
   const mesh = new THREE.Mesh(
     geometry,
-    new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, transparent: true, depthWrite: false }),
+    new THREE.ShaderMaterial({
+      uniforms,
+      vertexShader,
+      fragmentShader,
+      transparent: true,
+      depthWrite: false,
+    }),
   );
   return { mesh, update: (time) => void (uniforms.uTime.value = time) };
 }

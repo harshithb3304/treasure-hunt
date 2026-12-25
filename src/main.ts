@@ -3,7 +3,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { Hunt } from './game/hunt';
+import { readBest, saveBest } from './game/best-time';
+import { COINS, Hunt } from './game/hunt';
 import { Input } from './game/input';
 import { IslandMap } from './game/map';
 import { Physics, STEP } from './game/physics';
@@ -18,7 +19,6 @@ import { createSea } from './world/sea';
 import { createSky } from './world/sky';
 import { createTerrain, heightAt } from './world/terrain';
 
-const BEST_TIME_KEY = 'treasure-hunt-best';
 const FLY_IN_SECONDS = 2;
 
 const ui = new UI();
@@ -80,7 +80,7 @@ hunt.onWin = () => {
   const isBest = best === null || hunt.elapsed < best;
   if (isBest) saveBest(hunt.elapsed);
   document.exitPointerLock();
-  ui.showWin(hunt.elapsed, hunt.coins, hunt.totalCoins, isBest);
+  ui.showWin(hunt.elapsed, hunt.coins, COINS, isBest);
 };
 
 function createRenderer(): THREE.WebGLRenderer {
@@ -89,24 +89,6 @@ function createRenderer(): THREE.WebGLRenderer {
   } catch (error) {
     ui.showFailure();
     throw error;
-  }
-}
-
-// Browsers can block storage entirely. The game still works, it just forgets the best time.
-function readBest(): number | null {
-  try {
-    const saved = Number(localStorage.getItem(BEST_TIME_KEY));
-    return saved > 0 ? saved : null;
-  } catch {
-    return null;
-  }
-}
-
-function saveBest(seconds: number): void {
-  try {
-    localStorage.setItem(BEST_TIME_KEY, String(seconds));
-  } catch {
-    // Nothing to do: storage is unavailable.
   }
 }
 
@@ -186,7 +168,8 @@ function update(dt: number): void {
   if (playing) {
     ui.setTime(hunt.elapsed);
     ui.setCompass(player.yaw);
-    if (ui.mapOpen) map.draw(hunt.pieces, player.position, player.yaw, hunt.pieces === 4 ? hunt.treasure.position : null);
+    if (ui.mapOpen)
+      map.draw(hunt.pieces, player.position, player.yaw, hunt.pieces === 4 ? hunt.treasure.position : null);
   }
   input.endFrame();
 }
@@ -200,4 +183,5 @@ renderer.setAnimationLoop((now) => {
 ui.setReady(readBest());
 
 // Lets automated play-throughs read the game state while developing.
-if (import.meta.env.DEV) Object.assign(window, { game: { player, hunt, landmarks, physics, renderer, camera } });
+if (import.meta.env.DEV)
+  Object.assign(window, { game: { player, hunt, landmarks, physics, renderer, camera } });

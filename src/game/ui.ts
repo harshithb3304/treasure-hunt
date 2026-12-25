@@ -9,7 +9,16 @@ export function formatTime(seconds: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }
 
-const COMPASS: [string, number][] = [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270], ['NW', 315]];
+const COMPASS: [string, number][] = [
+  ['N', 0],
+  ['NE', 45],
+  ['E', 90],
+  ['SE', 135],
+  ['S', 180],
+  ['SW', 225],
+  ['W', 270],
+  ['NW', 315],
+];
 
 /** Everything drawn over the game: clue, counters, compass, prompts and menus. */
 export class UI {

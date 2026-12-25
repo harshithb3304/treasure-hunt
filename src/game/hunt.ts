@@ -1,81 +1,21 @@
 import * as THREE from 'three';
-import { cylinder, merge, part, shadowed, solid } from '../world/build';
 import type { Landmarks } from '../world/landmarks';
-import { isClear, TREASURE_SITES } from '../world/layout';
-import { createRandom } from '../world/noise';
+import { TREASURE_SITES } from '../world/layout';
 import type { Obstacle } from '../world/plants';
-import { heightAt, normalAt } from '../world/terrain';
+import { CLUES } from './clues';
 import type { Input } from './input';
+import { createBeam, createCoins, createScroll } from './items';
 import type { Physics } from './physics';
 import type { Player } from './player';
 import type { Sound } from './sound';
-import { coinGeometry, GOLD, Treasure } from './treasure';
+import { Treasure } from './treasure';
 import type { UI } from './ui';
 
-const CLUES = [
-  ['The first scrap', 'Where embers glow and canvas sways, I rested on my landing days. Search the stump beside the flame, and there begin the captain\'s game.'],
-  ['The second scrap', 'West, where the sun goes down to drown, my proud old ship lies broken down. Shoulder the cargo from her side and see what in her ribs I hide.'],
-  ['The third scrap', 'On the island\'s crown the Elders stand, a ring of stone above the sand. Their altar sleeps beneath your feet till heavy block and round plate meet.'],
-  ['The last scrap', 'North and east, in red and white, the Watcher once kept ships from night. Climb the stair that winds outside; where it ends, my scrap will bide.'],
-  ['X marks the spot', 'Four scraps make a map made whole. Open it (M), find the red X, then hold E and dig for gold!'],
-] as const;
-
 const PIECES = 4;
-const COINS = 24;
+export const COINS = 24;
 const REACH = 2.2;
 const DIG_SECONDS = 2.8;
 const BEAM_SECONDS = 9;
-
-function createScroll(): THREE.Group {
-  const scroll = new THREE.Group();
-  const paper = new THREE.Mesh(
-    merge([
-      part(cylinder(0.1, 0.1, 0.62, 12), '#f3deb0', { turn: [0, 0, Math.PI / 2] }),
-      part(cylinder(0.065, 0.065, 0.66, 10), '#c9a86e', { turn: [0, 0, Math.PI / 2] }),
-      part(cylinder(0.112, 0.112, 0.1, 12), '#c0392b', { turn: [0, 0, Math.PI / 2] }),
-    ]),
-    solid({ emissive: '#6b4a14', emissiveIntensity: 0.6 }),
-  );
-  const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(0.5, 0.012, 6, 40),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffd76a').multiplyScalar(1.6) }),
-  );
-  ring.rotation.x = Math.PI / 2;
-  scroll.add(shadowed(paper), ring);
-  return scroll;
-}
-
-function createBeam(): THREE.Mesh<THREE.CylinderGeometry, THREE.ShaderMaterial> {
-  const geometry = new THREE.CylinderGeometry(0.7, 0.7, 70, 24, 1, true);
-  geometry.translate(0, 35, 0);
-  const beam = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
-    uniforms: { uOpacity: { value: 0 } },
-    vertexShader: 'varying float vUp; void main() { vUp = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform float uOpacity; varying float vUp; void main() { gl_FragColor = vec4(1.3, 0.42, 0.02, (1.0 - vUp * vUp) * uOpacity); }',
-    transparent: true,
-    depthWrite: false,
-  }));
-  beam.renderOrder = 2; // Drawn after the sea.
-  beam.visible = false;
-  return beam;
-}
-
-/** Picks open, walkable spots for the bonus coins. */
-function coinSpots(obstacles: Obstacle[]): THREE.Vector3[] {
-  const random = createRandom(4242);
-  const blocked = obstacles.map((o) => (o.kind === 'trunk' ? [o.x, o.z] : [o.matrix.elements[12], o.matrix.elements[14]]));
-  const spots: THREE.Vector3[] = [];
-  while (spots.length < COINS) {
-    const x = random() * 150 - 75;
-    const z = random() * 150 - 75;
-    const y = heightAt(x, z);
-    if (y < 0.7 || normalAt(x, z).y < 0.88 || !isClear(x, z, 1)) continue;
-    if (blocked.some(([bx, bz]) => Math.hypot(bx - x, bz - z) < 2.6)) continue;
-    if (spots.some((s) => Math.hypot(s.x - x, s.z - z) < 13)) continue;
-    spots.push(new THREE.Vector3(x, y + 0.75, z));
-  }
-  return spots;
-}
 
 /** Runs the story: four map pieces in order, then the dig. */
 export class Hunt {
@@ -103,20 +43,18 @@ export class Hunt {
     private readonly ui: UI,
     private readonly sound: Sound,
   ) {
-    this.treasure = new Treasure(scene, physics, TREASURE_SITES[Math.floor(Math.random() * TREASURE_SITES.length)]);
+    this.treasure = new Treasure(
+      scene,
+      physics,
+      TREASURE_SITES[Math.floor(Math.random() * TREASURE_SITES.length)],
+    );
     this.scrolls = landmarks.pieceSpots.map((spot, i) => {
       const scroll = createScroll();
       scroll.position.copy(spot);
       scroll.visible = i === 0;
       return scroll;
     });
-    this.coinMeshes = coinSpots(obstacles).map((spot) => {
-      const coin = new THREE.Mesh(coinGeometry, GOLD);
-      coin.position.copy(spot);
-      coin.scale.setScalar(2.6);
-      coin.castShadow = true;
-      return coin;
-    });
+    this.coinMeshes = createCoins(COINS, obstacles);
     scene.add(...this.scrolls, ...this.coinMeshes, this.beam);
 
     landmarks.shrine.onSolved = () => {
@@ -174,7 +112,11 @@ export class Hunt {
     const { position } = this.player;
     for (const coin of this.coinMeshes) {
       if (!coin.visible) continue;
-      if (Math.hypot(coin.position.x - position.x, coin.position.z - position.z) > 1 || Math.abs(coin.position.y - position.y - 0.75) > 1.6) continue;
+      if (
+        Math.hypot(coin.position.x - position.x, coin.position.z - position.z) > 1 ||
+        Math.abs(coin.position.y - position.y - 0.75) > 1.6
+      )
+        continue;
       coin.visible = false;
       this.coins++;
       this.sound.coin();
@@ -222,7 +164,9 @@ export class Hunt {
     const { player, treasure } = this;
     // Measured flat, so digging from the uphill side works too.
     const { x, y, z } = treasure.position;
-    const near = Math.hypot(player.position.x - x, player.position.z - z) < REACH && Math.abs(player.position.y - y) < REACH;
+    const near =
+      Math.hypot(player.position.x - x, player.position.z - z) < REACH &&
+      Math.abs(player.position.y - y) < REACH;
     player.digSite = near && input.isHeld('KeyE') ? treasure.position : null;
     if (player.digSite) {
       this.digTime += dt;
@@ -248,9 +192,5 @@ export class Hunt {
     const before = this.winDelay;
     this.winDelay += dt;
     if (before < 4.5 && this.winDelay >= 4.5) this.onWin();
-  }
-
-  get totalCoins(): number {
-    return COINS;
   }
 }

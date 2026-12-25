@@ -20,7 +20,8 @@ export function part(
   for (const name of Object.keys(flat.attributes)) {
     if (name !== 'position') flat.deleteAttribute(name);
   }
-  const size = typeof scale === 'number' ? new THREE.Vector3(scale, scale, scale) : new THREE.Vector3(...scale);
+  const size =
+    typeof scale === 'number' ? new THREE.Vector3(scale, scale, scale) : new THREE.Vector3(...scale);
   flat.applyMatrix4(
     new THREE.Matrix4().compose(
       new THREE.Vector3(...at),

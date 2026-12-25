@@ -61,7 +61,13 @@ export class Sound {
     source.stop(now + length);
   }
 
-  private note(frequency: number, delay: number, length: number, volume: number, type: OscillatorType = 'triangle'): void {
+  private note(
+    frequency: number,
+    delay: number,
+    length: number,
+    volume: number,
+    type: OscillatorType = 'triangle',
+  ): void {
     if (!this.context) return;
     const now = this.context.currentTime + delay;
     const oscillator = this.context.createOscillator();

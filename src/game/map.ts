@@ -33,12 +33,17 @@ export class IslandMap {
       const below = heights[i + SIZE] ?? h;
       let ink = 0;
       if (h > 0 !== right > 0 || h > 0 !== below > 0) ink = 0.95;
-      else if (h > 3 && (Math.floor(h / 3) !== Math.floor(right / 3) || Math.floor(h / 3) !== Math.floor(below / 3))) ink = 0.3;
+      else if (
+        h > 3 &&
+        (Math.floor(h / 3) !== Math.floor(right / 3) || Math.floor(h / 3) !== Math.floor(below / 3))
+      )
+        ink = 0.3;
       else if (h < 0 && h > -2.4 && (h * 1.7) % 1 > -0.16) ink = 0.2;
       const land = h > 0 ? 1 : 0;
       const shade = land * Math.max(-14, Math.min(14, (h - right) * 60));
       const base = land ? [226, 196, 138] : [205, 184, 142];
-      for (let k = 0; k < 3; k++) image.data[i * 4 + k] = (base[k] + shade) * (1 - ink) + [84, 52, 26][k] * ink;
+      for (let k = 0; k < 3; k++)
+        image.data[i * 4 + k] = (base[k] + shade) * (1 - ink) + [84, 52, 26][k] * ink;
       image.data[i * 4 + 3] = 255;
     }
     c.putImageData(image, 0, 0);
@@ -46,7 +51,12 @@ export class IslandMap {
     c.fillStyle = '#54341a';
     c.font = 'italic 21px "Palatino Linotype", Palatino, Georgia, serif';
     c.textAlign = 'center';
-    for (const [label, pad] of [['Old Camp', CAMP], ['The Wreck', WRECK], ['The Elders', STONES], ['The Watcher', LIGHTHOUSE]] as const) {
+    for (const [label, pad] of [
+      ['Old Camp', CAMP],
+      ['The Wreck', WRECK],
+      ['The Elders', STONES],
+      ['The Watcher', LIGHTHOUSE],
+    ] as const) {
       c.beginPath();
       c.arc(toMap(pad.x), toMap(pad.z), 5, 0, Math.PI * 2);
       c.fill();
@@ -62,11 +72,21 @@ export class IslandMap {
     c.fill();
   }
 
-  draw(pieces: number, player: THREE.Vector3, heading: number, treasure: { x: number; z: number } | null): void {
+  draw(
+    pieces: number,
+    player: THREE.Vector3,
+    heading: number,
+    treasure: { x: number; z: number } | null,
+  ): void {
     const c = this.context;
     c.drawImage(this.chart, 0, 0);
     // Quarters fill in the order the pieces are found.
-    const quarters = [[1, 1], [0, 1], [0, 0], [1, 0]];
+    const quarters = [
+      [1, 1],
+      [0, 1],
+      [0, 0],
+      [1, 0],
+    ];
     quarters.slice(pieces).forEach(([qx, qy], i) => {
       c.fillStyle = '#3d2a1a';
       c.fillRect((qx * SIZE) / 2, (qy * SIZE) / 2, SIZE / 2, SIZE / 2);
