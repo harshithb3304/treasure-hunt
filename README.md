@@ -5,9 +5,9 @@ captain's map, then dig where the X is.
 
 **[Play it now](https://treasure-hunt-dusky-ten.vercel.app)** (needs a computer with a keyboard and mouse)
 
-[![The open treasure chest. Click to watch the walkthrough.](docs/walkthrough.png)](docs/walkthrough.mp4)
+[![Sped-up preview of the whole hunt. Click to watch the full video.](docs/walkthrough.gif)](https://treasure-hunt-dusky-ten.vercel.app/walkthrough.mp4)
 
-**[Watch the 90-second walkthrough](docs/walkthrough.mp4)** (with sound, shows every solution)
+**[Watch the 90-second walkthrough with sound](https://treasure-hunt-dusky-ten.vercel.app/walkthrough.mp4)** (it shows every solution)
 
 Built with Vite, TypeScript, Three.js and Rapier physics. Every model, texture
 and sound is generated in code, so there are no asset files to download.
