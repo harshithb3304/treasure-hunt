@@ -51,7 +51,7 @@ function createBeam(): THREE.Mesh<THREE.CylinderGeometry, THREE.ShaderMaterial> 
   const beam = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
     uniforms: { uOpacity: { value: 0 } },
     vertexShader: 'varying float vUp; void main() { vUp = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform float uOpacity; varying float vUp; void main() { gl_FragColor = vec4(1.0, 0.58, 0.08, (1.0 - vUp) * uOpacity); }',
+    fragmentShader: 'uniform float uOpacity; varying float vUp; void main() { gl_FragColor = vec4(1.3, 0.42, 0.02, (1.0 - vUp * vUp) * uOpacity); }',
     transparent: true,
     depthWrite: false,
   }));
@@ -186,7 +186,7 @@ export class Hunt {
     this.beam.visible = this.beamTime > 0;
     this.beam.position.copy(this.goal);
     this.beam.position.y -= 1;
-    this.beam.material.uniforms.uOpacity.value = Math.min(1, this.beamTime) * 0.6;
+    this.beam.material.uniforms.uOpacity.value = Math.min(1, this.beamTime) * 0.85;
   }
 
   private isNear(point: THREE.Vector3): boolean {
